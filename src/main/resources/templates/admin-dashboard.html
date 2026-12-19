@@ -1,0 +1,427 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Admin Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #081b2c;
+            color: white;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: #0d263b;
+            padding: 28px 18px;
+            color: white;
+            border-right: 1px solid #43d9cc25;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #43d9cc;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #91aab9;
+            font-size: 10px;
+            letter-spacing: 1px;
+            margin-bottom: 38px;
+        }
+
+        .menu-title {
+            color: #7193a8;
+            font-size: 11px;
+            margin: 22px 12px 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #c3d5df;
+            padding: 13px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 8px;
+            transition: .3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #087e8b;
+            color: white;
+            box-shadow: 0 5px 15px #087e8b30;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .topbar h1 {
+            font-size: 27px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .topbar p {
+            color: #91aab9;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .admin-badge {
+            background: #15374d;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #43d9cc;
+            border: 1px solid #43d9cc35;
+        }
+
+        .welcome {
+            background:
+                    radial-gradient(circle at right, #087e8b65, transparent 40%),
+                    linear-gradient(120deg, #103b50, #0d263b);
+            padding: 35px;
+            color: white;
+            border-radius: 15px;
+            margin-bottom: 32px;
+            border: 1px solid #43d9cc30;
+        }
+
+        .welcome h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .welcome h2 span {
+            color: #43d9cc;
+        }
+
+        .welcome p {
+            font-size: 13px;
+            color: #b7cbd7;
+            line-height: 1.7;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 22px;
+            color: white;
+        }
+
+        .section-title span {
+            color: #43d9cc;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #15374d, #102b40);
+            padding: 27px;
+            border-radius: 14px;
+            border: 1px solid #43d9cc25;
+            box-shadow: 0 5px 20px #00000020;
+            transition: .3s;
+            min-height: 205px;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #43d9cc;
+            box-shadow: 0 10px 25px #43d9cc18;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #43d9cc18;
+            border: 1px solid #43d9cc35;
+            border-radius: 12px;
+            font-size: 24px;
+            margin-bottom: 18px;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+            color: #43d9cc;
+        }
+
+        .card p {
+            font-size: 12px;
+            color: #b7cbd7;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .card a {
+            color: #43d9cc;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .3s;
+        }
+
+        .card a:hover {
+            color: white;
+        }
+
+        .logout {
+            width: 100%;
+            background: #15374d;
+            color: #ff9b9b;
+            border: 1px solid #ff777735;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: .3s;
+        }
+
+        .logout:hover {
+            background: #8b343f;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            color: #7193a8;
+            font-size: 12px;
+            padding: 30px 10px;
+            margin-top: 30px;
+            border-top: 1px solid #43d9cc20;
+        }
+
+        @media(max-width: 800px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                padding: 22px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 22px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 22px 16px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .welcome {
+                padding: 25px 20px;
+            }
+
+            .welcome h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">✚ MEDINEXA</div>
+    <div class="subtitle">SMART HOSPITAL MANAGEMENT</div>
+
+    <div class="menu-title">Main Menu</div>
+
+    <a th:href="@{/admin/dashboard}" class="active">🏠 Dashboard</a>
+    <a th:href="@{/admin/doctors}">👨‍⚕️ Doctor Management</a>
+    <a th:href="@{/admin/patients}">👥 Patient Management</a>
+    <a th:href="@{/admin/medical-records}">📋 Medical Records</a>
+    <a th:href="@{/admin/appointments}">📅 Appointments</a>
+    <a th:href="@{/admin/pharmacy}">💊 Pharmacy & Billing</a>
+    <a th:href="@{/admin/medicines}">💉 Medicine Database</a>
+    <a th:href="@{/admin/lab-tests}">🧪 Laboratory Management</a>
+    <a th:href="@{/admin/lab-bookings}">🧪 Lab Test Bookings</a>
+    <a th:href="@{/admin/reviews}">⭐ Patient Reviews</a>
+    <a th:href="@{/admin/contact-messages}">✉️ Contact Messages</a>
+
+    <div class="menu-title">Doctor Access</div>
+
+    <a th:href="@{/doctor-login}">🩺 Doctor Login</a>
+
+    <div class="menu-title">Account</div>
+
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <button type="submit" class="logout">Logout</button>
+    </form>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Manage your hospital operations in one place.</p>
+        </div>
+
+        <div class="admin-badge">🛡️ Administrator</div>
+    </div>
+
+    <div class="welcome">
+        <h2>Welcome to <span>MEDINEXA!</span></h2>
+        <p>Your hospital management control center.</p>
+    </div>
+
+    <h2 class="section-title">
+        Management <span>Modules</span>
+    </h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <div class="card-icon">👨‍⚕️</div>
+            <h3>Doctor Management</h3>
+            <p>Add, view and manage hospital doctors.</p>
+            <a th:href="@{/admin/doctors}">Manage Doctors →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">👥</div>
+            <h3>Patient Management</h3>
+            <p>View registered patients, search by name or email, and check their appointments and medical history.</p>
+            <a th:href="@{/admin/patients}">Manage Patients →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📋</div>
+            <h3>Medical Records</h3>
+            <p>Create and manage patient medical records.</p>
+            <a th:href="@{/admin/medical-records}">Manage Records →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📅</div>
+            <h3>Appointments</h3>
+            <p>View and manage all patient appointment bookings.</p>
+            <a th:href="@{/admin/appointments}">Manage Appointments →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🩺</div>
+            <h3>Doctor Login</h3>
+            <p>Switch from administrator access and securely enter the doctor portal.</p>
+            <a th:href="@{/doctor-login}">Open Doctor Login →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">💊</div>
+            <h3>Pharmacy & Billing</h3>
+            <p>Manage medicines, create patient bills and print pharmacy invoices.</p>
+            <a th:href="@{/admin/pharmacy}">Open Pharmacy →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">💉</div>
+            <h3>Medicine Database</h3>
+            <p>Add medicines, search by name, manage prices, stock quantities and expiry dates.</p>
+            <a th:href="@{/admin/medicines}">Manage Medicines →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🧪</div>
+            <h3>Laboratory Management</h3>
+            <p>Add and manage laboratory tests, categories, prices and availability.</p>
+            <a th:href="@{/admin/lab-tests}">Manage Lab Tests →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🧪</div>
+            <h3>Lab Test Bookings</h3>
+            <p>View patient lab test bookings, accept or reject requests and update test status.</p>
+            <a th:href="@{/admin/lab-bookings}">Manage Lab Bookings →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">⭐</div>
+            <h3>Patient Reviews</h3>
+            <p>View patient feedback, approve or reject reviews and manage submitted ratings.</p>
+            <a th:href="@{/admin/reviews}">Manage Reviews →</a>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">✉️</div>
+            <h3>Contact Messages</h3>
+            <p>View website enquiries, read visitor messages and manage submitted contact requests.</p>
+            <a th:href="@{/admin/contact-messages}">View Contact Messages →</a>
+        </div>
+
+    </div>
+
+    <footer>
+        © 2026 MEDINEXA | Smart Hospital Management System
+    </footer>
+
+</main>
+
+</body>
+</html>

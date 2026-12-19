@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Smart Hospital</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #081b2c;
+            color: white;
+        }
+
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            padding: 60px 8%;
+            background:
+                    radial-gradient(circle at 85% 30%, #087e8b55, transparent 35%),
+                    linear-gradient(120deg, #081b2c, #103b50);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 650px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .hero h1 span {
+            color: #43d9cc;
+        }
+
+        .hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #b7cbd7;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #18a99e, #43d9cc);
+            color: #081b2c;
+            padding: 14px 28px;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px #43d9cc40;
+        }
+
+        .features {
+            padding: 55px 8%;
+            text-align: center;
+            background: #0d263b;
+        }
+
+        .features h2 {
+            margin-bottom: 30px;
+            font-size: 29px;
+            color: white;
+        }
+
+        .feature-card {
+            display: inline-block;
+            background: linear-gradient(145deg, #15374d, #102b40);
+            padding: 30px 25px;
+            margin: 10px;
+            width: 220px;
+            border-radius: 12px;
+            border: 1px solid #43d9cc30;
+            box-shadow: 0 5px 20px #00000025;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: #43d9cc;
+            box-shadow: 0 10px 25px #43d9cc18;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 12px;
+            color: #43d9cc;
+        }
+
+        .feature-card p {
+            color: #b7cbd7;
+            line-height: 1.7;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            .hero h1 {
+                font-size: 35px;
+            }
+
+            .hero p {
+                font-size: 15px;
+            }
+
+            .feature-card {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- COMMON NAVBAR -->
+<div th:replace="~{fragments/navbar :: publicNavbar}"></div>
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+
+        <h1>Healthcare Made <span>Smarter.</span></h1>
+
+        <p>
+            Welcome to MEDINEXA. A smart hospital management
+            platform designed to simplify patient care,
+            doctor appointments and hospital operations.
+        </p>
+
+        <a th:href="@{/login}" class="btn">Get Started</a>
+
+    </div>
+</section>
+
+<!-- SERVICES SECTION -->
+<section class="features">
+
+    <h2>Our Services</h2>
+
+    <div class="feature-card">
+        <h3>👨‍⚕️ Doctors</h3>
+        <p>Manage doctors and their availability.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>🏥 Patients</h3>
+        <p>Manage patient registration and records.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>📅 Appointments</h3>
+        <p>Schedule and manage appointments.</p>
+    </div>
+
+</section>
+
+</body>
+</html>

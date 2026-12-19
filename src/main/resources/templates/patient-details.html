@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MEDINEXA | Patient Details</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081b2c;
+            color: white;
+        }
+
+        header {
+            background: #0d263b;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #43d9cc25;
+        }
+
+        header h2 {
+            color: #43d9cc;
+            letter-spacing: 2px;
+            font-size: 24px;
+        }
+
+        header a {
+            color: #43d9cc;
+            text-decoration: none;
+            background: #15374d;
+            border: 1px solid #43d9cc40;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        header a:hover {
+            background: #087e8b;
+            color: white;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: auto;
+            padding: 40px 7%;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+        }
+
+        .page-heading p {
+            color: #a9bdcb;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .section-card {
+            background: #0d263b;
+            padding: 25px;
+            border: 1px solid #43d9cc25;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px #00000020;
+        }
+
+        .section-title {
+            color: #43d9cc;
+            font-size: 18px;
+            margin-bottom: 22px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .profile-item {
+            background: #102f45;
+            padding: 17px;
+            border-radius: 9px;
+            border: 1px solid #31536a;
+        }
+
+        .profile-item label {
+            display: block;
+            color: #8fa9ba;
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .profile-item p {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 650px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #29475b;
+            font-size: 12px;
+        }
+
+        th {
+            background: #102f45;
+            color: #43d9cc;
+            font-weight: 600;
+        }
+
+        td {
+            color: #d7e6ef;
+        }
+
+        tbody tr:hover td {
+            background: #15374d;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 20px;
+            background: #123f3b;
+            color: #6ce8b3;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #a9bdcb;
+        }
+
+        .record-description {
+            max-width: 300px;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #809aaa;
+            font-size: 12px;
+            border-top: 1px solid #43d9cc20;
+        }
+
+        @media(max-width: 650px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            header h2 {
+                font-size: 20px;
+            }
+
+            .container {
+                padding: 30px 5%;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>✚ MEDINEXA</h2>
+
+    <a th:href="@{/admin/patients}">
+        ← Patient List
+    </a>
+</header>
+
+<div class="container">
+
+    <div class="page-heading">
+        <h1>Patient Details</h1>
+        <p>View patient profile, appointments and medical records.</p>
+    </div>
+
+    <!-- Patient Profile -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">Patient Profile</h2>
+
+        <div class="profile-grid">
+
+            <div class="profile-item">
+                <label>Patient ID</label>
+                <p th:text="${patient.id}"></p>
+            </div>
+
+            <div class="profile-item">
+                <label>Full Name</label>
+                <p th:text="${patient.fullName}"></p>
+            </div>
+
+            <div class="profile-item">
+                <label>Email Address</label>
+                <p th:text="${patient.email}"></p>
+            </div>
+
+            <div class="profile-item">
+                <label>Mobile Number</label>
+                <p th:text="${patient.mobile}"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Patient Appointments -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">Appointment History</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Appointment ID</th>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="appointment : ${appointments}">
+
+                    <td th:text="${appointment.id}"></td>
+
+                    <td th:text="${appointment.doctor.fullName}"></td>
+
+                    <td th:text="${appointment.doctor.specialization}"></td>
+
+                    <td th:text="${appointment.appointmentDate}"></td>
+
+                    <td th:text="${appointment.appointmentTime}"></td>
+
+                    <td th:text="${appointment.reason}"></td>
+
+                    <td>
+                        <span class="status"
+                              th:text="${appointment.status}">
+                        </span>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(appointments)}">
+                    <td colspan="7" class="empty">
+                        No appointments found for this patient.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Patient Medical Records -->
+
+    <div class="section-card">
+
+        <h2 class="section-title">Medical Records</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Title</th>
+                    <th>Record Type</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="record : ${medicalRecords}">
+
+                    <td th:text="${record.id}"></td>
+
+                    <td th:text="${record.title}"></td>
+
+                    <td th:text="${record.recordType}"></td>
+
+                    <td th:text="${record.recordDate}"></td>
+
+                    <td class="record-description"
+                        th:text="${record.description}">
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(medicalRecords)}">
+                    <td colspan="5" class="empty">
+                        No medical records found for this patient.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 MEDINEXA | Smart Hospital Management System
+</footer>
+
+</body>
+</html>

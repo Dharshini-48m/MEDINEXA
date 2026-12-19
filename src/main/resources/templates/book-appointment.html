@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Book Appointment</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263449;
+        }
+
+        header {
+            background: #102a43;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #48d1cc;
+            letter-spacing: 2px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #25a9a1;
+            padding: 10px 20px;
+            border-radius: 7px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            color: #102a43;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: 500;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce3eb;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #25a9a1;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #25a9a1;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16877f;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #25a9a1;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MEDINEXA</h2>
+    <a th:href="@{/patient/dashboard}">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>Book Appointment</h1>
+    <p class="subtitle">Schedule your consultation with our doctors.</p>
+
+    <form th:action="@{/patient/book-appointment}"
+          th:object="${appointment}" method="post">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <label>Select Doctor</label>
+        <select th:field="*{doctor.id}" required>
+            <option value="">Choose a Doctor</option>
+            <option th:each="doctor : ${doctors}"
+                    th:value="${doctor.id}"
+                    th:text="${doctor.fullName + ' - ' + doctor.specialization}">
+            </option>
+        </select>
+
+        <label>Appointment Date</label>
+        <input type="date" th:field="*{appointmentDate}" required>
+
+        <label>Appointment Time</label>
+        <input type="time" th:field="*{appointmentTime}" required>
+
+        <label>Reason for Appointment</label>
+        <textarea th:field="*{reason}"
+                  rows="4"
+                  placeholder="Describe your health concern..."
+                  required></textarea>
+
+        <button type="submit">Confirm Appointment</button>
+
+    </form>
+
+    <a th:href="@{/patient/dashboard}" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

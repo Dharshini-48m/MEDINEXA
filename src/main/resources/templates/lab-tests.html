@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Lab Test Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #081b2c;
+            color: white;
+            padding: 35px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+        }
+
+        .header p {
+            color: #91aab9;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .back {
+            text-decoration: none;
+            color: #43d9cc;
+            background: #15374d;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 25px;
+        }
+
+        .panel {
+            background: #102b40;
+            border: 1px solid #43d9cc25;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            color: #43d9cc;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            color: #b7cbd7;
+            margin-bottom: 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 17px;
+            background: #081b2c;
+            border: 1px solid #31536a;
+            border-radius: 7px;
+            color: white;
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #43d9cc;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        select option {
+            background: #102b40;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: #087e8b;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .btn:hover {
+            background: #43d9cc;
+            color: #081b2c;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            margin: 0;
+        }
+
+        .search-btn {
+            padding: 0 20px;
+            background: #087e8b;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            color: #43d9cc;
+            font-size: 12px;
+            padding: 15px 10px;
+            border-bottom: 1px solid #31536a;
+        }
+
+        td {
+            padding: 15px 10px;
+            border-bottom: 1px solid #31536a50;
+            color: #d0e0e8;
+            font-size: 12px;
+        }
+
+        .status {
+            color: #43d9cc;
+            background: #43d9cc18;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .delete {
+            color: #ff9999;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            background: #087e8b25;
+            color: #43d9cc;
+        }
+
+        .empty {
+            text-align: center;
+            color: #91aab9;
+            padding: 30px;
+        }
+
+        @media(max-width: 950px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <div>
+        <h1>🧪 Laboratory Management</h1>
+        <p>Add, search and manage hospital laboratory tests.</p>
+    </div>
+
+    <a th:href="@{/admin/dashboard}" class="back">
+        ← Admin Dashboard
+    </a>
+</div>
+
+<div th:if="${param.success}" class="message">
+    Lab test added successfully!
+</div>
+
+<div th:if="${param.deleted}" class="message">
+    Lab test deleted successfully!
+</div>
+
+<div class="container">
+
+    <!-- ADD TEST FORM -->
+    <div class="panel">
+
+        <h2>➕ Add New Lab Test</h2>
+
+        <form th:action="@{/admin/lab-tests/save}"
+              th:object="${labTest}"
+              method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <label>Test Name</label>
+            <input type="text"
+                   th:field="*{testName}"
+                   placeholder="Enter test name"
+                   required>
+
+            <label>Test Category</label>
+            <select th:field="*{category}" required>
+                <option value="">Select Category</option>
+                <option value="Blood Test">Blood Test</option>
+                <option value="Urine Test">Urine Test</option>
+                <option value="Imaging">Imaging</option>
+                <option value="Cardiology">Cardiology</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Test Price (₹)</label>
+            <input type="number"
+                   th:field="*{price}"
+                   step="0.01"
+                   min="0"
+                   placeholder="Enter price"
+                   required>
+
+            <label>Description</label>
+            <textarea th:field="*{description}"
+                      placeholder="Enter test description"></textarea>
+
+            <label>Availability</label>
+            <select th:field="*{available}">
+                <option value="true">Available</option>
+                <option value="false">Unavailable</option>
+            </select>
+
+            <button type="submit" class="btn">
+                Save Lab Test
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- TEST LIST -->
+    <div class="panel">
+
+        <h2>📋 Laboratory Tests</h2>
+
+        <form th:action="@{/admin/lab-tests/search}"
+              method="get"
+              class="search-box">
+
+            <input type="text"
+                   name="keyword"
+                   placeholder="Search lab test name..."
+                   required>
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Test Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="test : ${labTests}">
+                    <td th:text="${test.id}"></td>
+                    <td th:text="${test.testName}"></td>
+                    <td th:text="${test.category}"></td>
+                    <td>
+                        ₹<span th:text="${test.price}"></span>
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:if="${test.available}">
+                            Available
+                        </span>
+
+                        <span th:unless="${test.available}">
+                            Unavailable
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="delete"
+                           th:href="@{/admin/lab-tests/delete/{id}(id=${test.id})}"
+                           onclick="return confirm('Delete this lab test?')">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(labTests)}">
+                    <td colspan="6" class="empty">
+                        No laboratory tests found.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Lab Bookings</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #081b2c;
+            color: white;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #0d263b;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #43d9cc30;
+            gap: 15px;
+        }
+
+        .logo {
+            color: #43d9cc;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #c3d5df;
+            background: #15374d;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            background: #087e8b;
+            color: white;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1250px;
+            margin: 45px auto;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .heading h1 span {
+            color: #43d9cc;
+        }
+
+        .heading p {
+            color: #91aab9;
+            font-size: 13px;
+        }
+
+        .message {
+            padding: 14px 18px;
+            border-radius: 9px;
+            margin-bottom: 22px;
+            font-size: 13px;
+            background: #123d39;
+            color: #75e5c9;
+            border: 1px solid #43d9cc50;
+        }
+
+        .table-box {
+            background: #102b40;
+            border: 1px solid #43d9cc25;
+            border-radius: 14px;
+            overflow-x: auto;
+            box-shadow: 0 5px 20px #00000020;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #15374d;
+            color: #43d9cc;
+            text-align: left;
+            padding: 17px 15px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 17px 15px;
+            border-bottom: 1px solid #43d9cc15;
+            color: #c3d5df;
+            font-size: 12px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #15374d55;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .pending {
+            background: #5b4820;
+            color: #ffd36a;
+        }
+
+        .accepted {
+            background: #164c3c;
+            color: #70e5b2;
+        }
+
+        .rejected {
+            background: #5a2932;
+            color: #ff9b9b;
+        }
+
+        .completed {
+            background: #19476a;
+            color: #8ccfff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 8px 11px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            transition: .3s;
+        }
+
+        .accept {
+            background: #087e65;
+        }
+
+        .accept:hover {
+            background: #0ba783;
+        }
+
+        .reject {
+            background: #9b3545;
+        }
+
+        .reject:hover {
+            background: #c74458;
+        }
+
+        .complete {
+            background: #23628b;
+        }
+
+        .complete:hover {
+            background: #3188b8;
+        }
+
+        .no-action {
+            color: #7193a8;
+            font-size: 11px;
+        }
+
+        .empty {
+            background: #15374d;
+            border: 1px solid #43d9cc25;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #91aab9;
+        }
+
+        footer {
+            text-align: center;
+            color: #7193a8;
+            font-size: 12px;
+            padding: 30px 10px;
+            margin-top: 45px;
+            border-top: 1px solid #43d9cc20;
+        }
+
+        @media(max-width: 700px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">✚ MEDINEXA</div>
+
+    <div class="nav-links">
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/lab-tests}">Manage Lab Tests</a>
+        <a th:href="@{/admin/lab-bookings}">Lab Bookings</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <h1>Laboratory <span>Bookings</span></h1>
+        <p>View patient laboratory bookings and manage their status.</p>
+    </div>
+
+    <div th:if="${param.updated}" class="message">
+        Booking status updated successfully!
+    </div>
+
+    <div th:if="${#lists.isEmpty(bookings)}" class="empty">
+        <h3>No Lab Bookings Found</h3>
+        <p>Patient bookings will appear here.</p>
+    </div>
+
+    <div class="table-box"
+         th:unless="${#lists.isEmpty(bookings)}">
+
+        <table>
+            <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Patient ID</th>
+                <th>Test Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Booking Date</th>
+                <th>Appointment Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="booking : ${bookings}">
+
+                <td th:text="${booking.id}">1</td>
+
+                <td th:text="${booking.patient.id}">1</td>
+
+                <td th:text="${booking.labTest.testName}">
+                    CBC
+                </td>
+
+                <td th:text="${booking.labTest.category}">
+                    Blood Test
+                </td>
+
+                <td>
+                    ₹<span th:text="${#numbers.formatDecimal(booking.labTest.price, 1, 2)}">500.00</span>
+                </td>
+
+                <td th:text="${booking.bookingDate}">2026-12-18</td>
+
+                <td th:text="${booking.appointmentDate}">2026-12-20</td>
+
+                <td>
+                    <span class="status"
+                          th:classappend="${booking.status == 'PENDING' ? ' pending' :
+                          (booking.status == 'ACCEPTED' ? ' accepted' :
+                          (booking.status == 'REJECTED' ? ' rejected' : ' completed'))}"
+                          th:text="${booking.status}">
+                        PENDING
+                    </span>
+                </td>
+
+                <td>
+                    <div class="actions">
+
+                        <th:block th:if="${booking.status == 'PENDING'}">
+
+                            <form th:action="@{/admin/lab-bookings/update-status/{id}(id=${booking.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <input type="hidden" name="status" value="ACCEPTED">
+
+                                <button type="submit" class="action-btn accept">
+                                    Accept
+                                </button>
+                            </form>
+
+                            <form th:action="@{/admin/lab-bookings/update-status/{id}(id=${booking.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <input type="hidden" name="status" value="REJECTED">
+
+                                <button type="submit" class="action-btn reject">
+                                    Reject
+                                </button>
+                            </form>
+
+                        </th:block>
+
+                        <th:block th:if="${booking.status == 'ACCEPTED'}">
+
+                            <form th:action="@{/admin/lab-bookings/update-status/{id}(id=${booking.id})}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <input type="hidden" name="status" value="COMPLETED">
+
+                                <button type="submit" class="action-btn complete">
+                                    Complete
+                                </button>
+                            </form>
+
+                        </th:block>
+
+                        <span class="no-action"
+                              th:if="${booking.status == 'REJECTED' || booking.status == 'COMPLETED'}">
+                            No actions
+                        </span>
+
+                    </div>
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</main>
+
+<footer>
+    © 2026 MEDINEXA | Smart Hospital Management System
+</footer>
+
+</body>
+</html>

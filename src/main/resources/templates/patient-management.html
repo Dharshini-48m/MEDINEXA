@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MEDINEXA | Patient Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #081b2c;
+            color: white;
+        }
+
+        header {
+            background: #0d263b;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #43d9cc25;
+            box-shadow: 0 4px 20px #00000030;
+        }
+
+        header h2 {
+            color: #43d9cc;
+            letter-spacing: 2px;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        header a {
+            color: #43d9cc;
+            text-decoration: none;
+            background: #15374d;
+            border: 1px solid #43d9cc40;
+            padding: 11px 20px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .3s;
+        }
+
+        header a:hover {
+            background: #087e8b;
+            color: white;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+            padding: 40px 7%;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .top h1 {
+            font-size: 27px;
+            color: white;
+        }
+
+        .top p {
+            color: #a9bdcb;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, #102f45, #153d52);
+            border: 1px solid #43d9cc35;
+            border-radius: 13px;
+            padding: 20px 25px;
+            min-width: 190px;
+        }
+
+        .stats-card p {
+            color: #a9bdcb;
+            font-size: 12px;
+        }
+
+        .stats-card h2 {
+            color: #43d9cc;
+            font-size: 28px;
+            margin-top: 5px;
+        }
+
+        .search-card {
+            background: #0d263b;
+            border: 1px solid #43d9cc25;
+            border-radius: 13px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .search-card h3 {
+            color: #43d9cc;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 15px;
+            background: #081b2c;
+            border: 1px solid #31536a;
+            border-radius: 8px;
+            outline: none;
+            color: white;
+            font-size: 13px;
+        }
+
+        .search-form input:focus {
+            border-color: #43d9cc;
+        }
+
+        .search-form input::placeholder {
+            color: #809aaa;
+        }
+
+        .search-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #18a99e, #43d9cc);
+            color: #081b2c;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .clear-btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #15374d;
+            border: 1px solid #31536a;
+            color: #d7e6ef;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .table-card {
+            background: #0d263b;
+            padding: 25px;
+            border-radius: 14px;
+            border: 1px solid #43d9cc25;
+            box-shadow: 0 8px 30px #00000025;
+            overflow-x: auto;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            color: #43d9cc;
+            font-size: 18px;
+        }
+
+        .table-heading span {
+            color: #a9bdcb;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 13px;
+            text-align: left;
+            border-bottom: 1px solid #29475b;
+            font-size: 12px;
+        }
+
+        th {
+            background: #102f45;
+            color: #43d9cc;
+            font-weight: 600;
+        }
+
+        td {
+            color: #d7e6ef;
+        }
+
+        tbody tr:hover td {
+            background: #15374d;
+        }
+
+        .patient-name {
+            color: white;
+            font-weight: 600;
+        }
+
+        .view-btn {
+            display: inline-block;
+            padding: 7px 14px;
+            background: #123f3b;
+            color: #6ce8b3;
+            border: 1px solid #43d9cc40;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: .3s;
+        }
+
+        .view-btn:hover {
+            background: #087e8b;
+            color: white;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #a9bdcb;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #809aaa;
+            font-size: 12px;
+            border-top: 1px solid #43d9cc20;
+        }
+
+        @media(max-width: 700px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                padding: 30px 5%;
+            }
+
+            .top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats-card {
+                width: 100%;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form input {
+                width: 100%;
+            }
+
+            .search-btn,
+            .clear-btn {
+                text-align: center;
+            }
+
+            .table-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>✚ MEDINEXA</h2>
+
+    <a th:href="@{/admin/dashboard}">
+        ← Dashboard
+    </a>
+</header>
+
+<div class="container">
+
+    <div class="top">
+
+        <div>
+            <h1>Patient Management</h1>
+            <p>View and manage registered hospital patients.</p>
+        </div>
+
+        <div class="stats-card">
+            <p>Total Registered Patients</p>
+            <h2 th:text="${totalPatients}">0</h2>
+        </div>
+
+    </div>
+
+    <div class="search-card">
+
+        <h3>Search Patients</h3>
+
+        <form th:action="@{/admin/patients}"
+              method="get"
+              class="search-form">
+
+            <input type="text"
+                   name="keyword"
+                   th:value="${keyword}"
+                   placeholder="Search by patient name or email...">
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+
+            <a th:href="@{/admin/patients}" class="clear-btn">
+                Clear
+            </a>
+
+        </form>
+
+    </div>
+
+    <div class="table-card">
+
+        <div class="table-heading">
+
+            <h2>Registered Patients</h2>
+
+            <span>
+                Showing
+                <strong th:text="${#lists.size(patients)}">0</strong>
+                patients
+            </span>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>Patient ID</th>
+                <th>Full Name</th>
+                <th>Email Address</th>
+                <th>Mobile Number</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="patient : ${patients}">
+
+                <td th:text="${patient.id}"></td>
+
+                <td class="patient-name"
+                    th:text="${patient.fullName}"></td>
+
+                <td th:text="${patient.email}"></td>
+
+                <td th:text="${patient.mobile}"></td>
+
+                <td>
+                    <a th:href="@{/admin/patients/{id}(id=${patient.id})}"
+                       class="view-btn">
+                        View Details
+                    </a>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(patients)}">
+                <td colspan="5" class="empty">
+                    No patients found.
+                    Try another name or email.
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 MEDINEXA | Smart Hospital Management System
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Medical Records</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263449;
+        }
+
+        header {
+            background: #102a43;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #48d1cc;
+            letter-spacing: 2px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #25a9a1;
+            padding: 10px 20px;
+            border-radius: 7px;
+        }
+
+        .container {
+            padding: 45px 7%;
+        }
+
+        h1 {
+            color: #102a43;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .record-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #25a9a1;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .record-card h3 {
+            color: #102a43;
+            margin-bottom: 12px;
+        }
+
+        .record-card p {
+            margin: 8px 0;
+            color: #718096;
+        }
+
+        .record-type {
+            display: inline-block;
+            padding: 6px 14px;
+            background: #e0f7f5;
+            color: #16877f;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+            color: #718096;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            text-decoration: none;
+            background: #25a9a1;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MEDINEXA</h2>
+    <a th:href="@{/patient/dashboard}">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>Medical Records</h1>
+    <p class="subtitle">
+        View your medical history, diagnosis and reports.
+    </p>
+
+    <div th:if="${#lists.isEmpty(records)}" class="empty">
+        <h3>No Medical Records Found</h3>
+        <p>Your medical records will appear here when added by hospital staff.</p>
+    </div>
+
+    <div th:each="record : ${records}" class="record-card">
+
+        <span class="record-type"
+              th:text="${record.recordType}">
+            Record Type
+        </span>
+
+        <h3 th:text="${record.title}">Record Title</h3>
+
+        <p>
+            <strong>Date:</strong>
+            <span th:text="${record.recordDate}"></span>
+        </p>
+
+        <p>
+            <strong>Description:</strong>
+            <span th:text="${record.description}"></span>
+        </p>
+
+    </div>
+
+    <a th:href="@{/patient/dashboard}" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

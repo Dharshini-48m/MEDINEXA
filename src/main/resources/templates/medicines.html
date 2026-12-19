@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Medicine Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f3f6fa;
+            color: #1e293b;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #101d35;
+            position: fixed;
+            padding: 30px 20px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: #35d0c0;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: #9aabc4;
+            margin-bottom: 40px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #1d354f;
+            color: #35d0c0;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+        }
+
+        .panel h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        input:focus {
+            border-color: #20b9aa;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #159f94;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            background: #087f76;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-row input {
+            max-width: 350px;
+        }
+
+        .search-btn {
+            margin-top: 0;
+        }
+
+        .reset {
+            padding: 12px 18px;
+            background: #e8eef5;
+            color: #334155;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #526178;
+            text-align: left;
+            padding: 14px;
+            font-size: 12px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf1f5;
+            font-size: 12px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+        }
+
+        .alert-panel {
+            border-left: 5px solid;
+        }
+
+        .low-alert {
+            border-color: #e9a23b;
+            background: #fffaf0;
+        }
+
+        .expired-alert {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .alert-panel h2 {
+            margin-bottom: 15px;
+        }
+
+        .alert-count {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+
+        .low-count {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .expired-count {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .stock-warning {
+            color: #b45309;
+            font-weight: 700;
+        }
+
+        .expiry-warning {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .normal-stock {
+            color: #15803d;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .edit-btn {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #e0f2fe;
+            color: #0369a1;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            padding: 7px 12px;
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .delete-btn:hover {
+            background: #fecaca;
+        }
+
+        .edit-btn:hover {
+            background: #bae6fd;
+        }
+
+        .delete-form {
+            margin: 0;
+            display: inline;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .main {
+                margin-left: 190px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">MEDINEXA</div>
+    <div class="tagline">SMART HOSPITAL MANAGEMENT</div>
+
+    <a th:href="@{/admin/dashboard}">Dashboard</a>
+    <a th:href="@{/admin/doctors}">Doctor Management</a>
+    <a th:href="@{/admin/patients}">Patient Management</a>
+    <a th:href="@{/admin/medical-records}">Medical Records</a>
+    <a th:href="@{/admin/appointments}">Appointments</a>
+    <a th:href="@{/admin/pharmacy}">Pharmacy & Billing</a>
+    <a th:href="@{/admin/medicines}" class="active">Medicine Database</a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Medicine Management</h1>
+            <p class="subtitle">Manage medicines, prices, stock and expiry dates.</p>
+        </div>
+    </div>
+
+    <div th:if="${param.added}" class="success">
+        Medicine added successfully!
+    </div>
+
+    <div th:if="${param.updated}" class="success">
+        Medicine updated successfully!
+    </div>
+
+    <div th:if="${param.deleted}" class="success">
+        Medicine deleted successfully!
+    </div>
+
+    <!-- LOW STOCK ALERT -->
+    <section class="panel alert-panel low-alert">
+
+        <h2>
+            ⚠️ Low Stock Medicines
+            <span class="alert-count low-count"
+                  th:text="${#lists.size(lowStockMedicines)} + ' Alerts'">
+            </span>
+        </h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Available Stock</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="med : ${lowStockMedicines}">
+                    <td th:text="${med.name}"></td>
+                    <td th:text="${med.category}"></td>
+                    <td class="stock-warning"
+                        th:text="${med.stockQuantity} + ' Units'"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(lowStockMedicines)}">
+                    <td colspan="3" class="empty">
+                        No low stock medicines. Stock is sufficient!
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- EXPIRED MEDICINE ALERT -->
+    <section class="panel alert-panel expired-alert">
+
+        <h2>
+            🚨 Expired Medicines
+            <span class="alert-count expired-count"
+                  th:text="${#lists.size(expiredMedicines)} + ' Alerts'">
+            </span>
+        </h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Expiry Date</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="med : ${expiredMedicines}">
+                    <td th:text="${med.name}"></td>
+                    <td th:text="${med.category}"></td>
+                    <td class="expiry-warning"
+                        th:text="${med.expiryDate}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(expiredMedicines)}">
+                    <td colspan="3" class="empty">
+                        No expired medicines found!
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- ADD MEDICINE -->
+    <section class="panel">
+        <h2>+ Add New Medicine</h2>
+
+        <form th:action="@{/admin/medicines/add}"
+              th:object="${medicine}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Medicine Name</label>
+                    <input type="text" th:field="*{name}"
+                           placeholder="Example: Paracetamol" required>
+                </div>
+
+                <div>
+                    <label>Category</label>
+                    <input type="text" th:field="*{category}"
+                           placeholder="Example: Tablet" required>
+                </div>
+
+                <div>
+                    <label>Manufacturer</label>
+                    <input type="text" th:field="*{manufacturer}"
+                           placeholder="Company name">
+                </div>
+
+                <div>
+                    <label>Price (₹)</label>
+                    <input type="number" th:field="*{price}"
+                           min="0.01" step="0.01" placeholder="Price" required>
+                </div>
+
+                <div>
+                    <label>Stock Quantity</label>
+                    <input type="number" th:field="*{stockQuantity}"
+                           min="0" placeholder="Available stock" required>
+                </div>
+
+                <div>
+                    <label>Expiry Date</label>
+                    <input type="date" th:field="*{expiryDate}" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn">Save Medicine</button>
+
+        </form>
+    </section>
+
+    <!-- MEDICINE DATABASE -->
+    <section class="panel">
+
+        <h2>Medicine Database</h2>
+
+        <form th:action="@{/admin/medicines}" method="get"
+              class="search-row">
+
+            <input type="text" name="keyword"
+                   th:value="${keyword}"
+                   placeholder="Search medicine name...">
+
+            <button type="submit" class="btn search-btn">
+                Search
+            </button>
+
+            <a th:href="@{/admin/medicines}" class="reset">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Manufacturer</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Expiry Date</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="med : ${medicines}">
+                    <td th:text="${med.id}"></td>
+                    <td th:text="${med.name}"></td>
+                    <td th:text="${med.category}"></td>
+                    <td th:text="${med.manufacturer}"></td>
+                    <td th:text="${'₹' + med.price}"></td>
+
+                    <td th:class="${med.stockQuantity <= 10 ? 'stock-warning' : 'normal-stock'}"
+                        th:text="${med.stockQuantity}"></td>
+
+                    <td th:class="${med.expiryDate != null and med.expiryDate.isBefore(T(java.time.LocalDate).now()) ? 'expiry-warning' : ''}"
+                        th:text="${med.expiryDate}"></td>
+
+                    <td>
+                        <div class="action-buttons">
+
+                            <a class="edit-btn"
+                               th:href="@{/admin/medicines/edit/{id}(id=${med.id})}">
+                                Edit
+                            </a>
+
+                            <form class="delete-form"
+                                  th:action="@{/admin/medicines/delete/{id}(id=${med.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Are you sure you want to delete this medicine?')">
+
+                                <input type="hidden"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(medicines)}">
+                    <td colspan="8" class="empty">
+                        No medicines found.
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

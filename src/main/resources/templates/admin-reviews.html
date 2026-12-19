@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Review Management</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f3f7fb;
+            color: #172b4d;
+        }
+
+        header {
+            background: #102a43;
+            color: white;
+            padding: 22px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            letter-spacing: 1px;
+        }
+
+        header a {
+            background: #13b8a6;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h1 {
+            font-size: 30px;
+            color: #102a43;
+        }
+
+        .heading p {
+            color: #718096;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 13px 18px;
+            background: #dcfce7;
+            color: #166534;
+            border-radius: 9px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .review-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 22px rgba(16,42,67,0.06);
+            display: flex;
+            justify-content: space-between;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .review-content {
+            flex: 1;
+        }
+
+        .patient {
+            font-size: 17px;
+            font-weight: 700;
+            color: #102a43;
+        }
+
+        .email {
+            color: #8292a6;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+
+        .stars {
+            color: #f5b301;
+            font-size: 20px;
+            margin: 10px 0;
+            letter-spacing: 3px;
+        }
+
+        .comment {
+            color: #526579;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .date {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .PENDING {
+            background: #fff4d6;
+            color: #9a6700;
+        }
+
+        .APPROVED {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .REJECTED {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            min-width: 115px;
+        }
+
+        .actions form {
+            width: 100%;
+        }
+
+        .actions button {
+            width: 100%;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 7px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .approve {
+            background: #16a34a;
+        }
+
+        .reject {
+            background: #e59b22;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        .empty {
+            background: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-radius: 14px;
+            color: #718096;
+        }
+
+        @media(max-width: 700px) {
+            .review-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .actions form {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MEDINEXA</h2>
+    <a th:href="@{/admin/dashboard}">← Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Patient Reviews</h1>
+        <p>Manage, approve and review patient feedback.</p>
+    </div>
+
+    <div class="alert" th:if="${param.updated}">
+        Review status updated successfully!
+    </div>
+
+    <div class="alert" th:if="${param.deleted}">
+        Review deleted successfully!
+    </div>
+
+    <div th:if="${#lists.isEmpty(reviews)}" class="empty">
+        <h2>No Reviews Yet</h2>
+        <p>Patient reviews will appear here after submission.</p>
+    </div>
+
+    <div class="review-card" th:each="review : ${reviews}">
+
+        <div class="review-content">
+
+            <div class="patient"
+                 th:text="${review.patient.fullName}">
+                Patient Name
+            </div>
+
+            <div class="email"
+                 th:text="${review.patient.email}">
+                patient@email.com
+            </div>
+
+            <div class="stars">
+                <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span>
+            </div>
+
+            <p class="comment" th:text="${review.comment}"></p>
+
+            <div class="date">
+                Submitted:
+                <span th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy, hh:mm a')}"></span>
+            </div>
+
+            <span class="status"
+                  th:classappend="${review.status}"
+                  th:text="${review.status}">
+            </span>
+
+        </div>
+
+        <div class="actions">
+
+            <form th:if="${review.status == 'PENDING'}"
+                  th:action="@{/admin/reviews/update-status/{id}(id=${review.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <input type="hidden" name="status" value="APPROVED">
+
+                <button type="submit" class="approve">✓ Approve</button>
+            </form>
+
+            <form th:if="${review.status == 'PENDING'}"
+                  th:action="@{/admin/reviews/update-status/{id}(id=${review.id})}"
+                  method="post">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <input type="hidden" name="status" value="REJECTED">
+
+                <button type="submit" class="reject">✕ Reject</button>
+            </form>
+
+            <form th:action="@{/admin/reviews/delete/{id}(id=${review.id})}"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to delete this review?');">
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit" class="delete">Delete</button>
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

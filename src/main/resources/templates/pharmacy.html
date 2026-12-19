@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Pharmacy Billing</title>
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+        body { background:#081b2c; color:white; }
+        .sidebar { width:250px; height:100vh; position:fixed; background:#0d263b; padding:28px 18px; border-right:1px solid #43d9cc30; }
+        .logo { font-size:24px; font-weight:800; color:#43d9cc; margin-bottom:8px; }
+        .subtitle { color:#91aab9; font-size:10px; margin-bottom:35px; }
+        .sidebar a { display:block; padding:13px; color:#c3d5df; text-decoration:none; font-size:13px; border-radius:8px; margin-bottom:9px; }
+        .sidebar a:hover,.sidebar a.active { background:#087e8b; color:white; }
+        .main { margin-left:250px; padding:30px; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; gap:15px; }
+        .topbar h1 { font-size:25px; }
+        .topbar p { color:#91aab9; font-size:12px; margin-top:5px; }
+        .badge { background:#15374d; color:#43d9cc; border:1px solid #43d9cc40; padding:10px 16px; border-radius:8px; font-size:12px; }
+        .heading { font-size:17px; margin-bottom:18px; color:#43d9cc; }
+        .panel { background:#102b40; border:1px solid #43d9cc25; border-radius:13px; padding:25px; margin-bottom:25px; }
+        .form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+        .field label { display:block; font-size:12px; color:#b7cbd7; margin-bottom:8px; }
+        .field input { width:100%; padding:12px; border-radius:7px; background:#081b2c; color:white; border:1px solid #34546a; outline:none; font-size:12px; }
+        .field input:focus { border-color:#43d9cc; }
+        .table-wrap { overflow-x:auto; }
+        table { width:100%; border-collapse:collapse; min-width:750px; }
+        th { text-align:left; background:#15374d; color:#43d9cc; font-size:12px; padding:14px; }
+        td { padding:12px; border-bottom:1px solid #34546a; font-size:12px; color:#d6e3eb; }
+        td input { width:100%; min-width:75px; background:#081b2c; color:white; border:1px solid #34546a; border-radius:6px; padding:9px; }
+        td input:read-only { background:#15374d; color:#43d9cc; }
+        .medicine-cell { position:relative; min-width:190px; }
+        .suggestions { position:absolute; top:100%; left:0; right:0; z-index:20; background:#15374d; border:1px solid #43d9cc; border-radius:7px; max-height:180px; overflow-y:auto; }
+        .suggestion { padding:10px; cursor:pointer; border-bottom:1px solid #34546a; font-size:12px; }
+        .suggestion:hover { background:#087e8b; }
+        .stock-info { display:block; color:#43d9cc; font-size:10px; margin-top:5px; }
+        .stock-low { color:#ffbd69; }
+        .btn { border:none; padding:11px 18px; border-radius:7px; cursor:pointer; font-size:12px; font-weight:600; margin-top:15px; }
+        .btn:disabled { opacity:0.5; cursor:not-allowed; }
+        .add-btn { background:#087e8b; color:white; }
+        .remove-btn { background:#8b343f; color:white; padding:8px 12px; margin:0; }
+        .generate-btn { background:#43d9cc; color:#081b2c; }
+        .print-btn { background:#15374d; border:1px solid #43d9cc; color:#43d9cc; }
+        .total-section { max-width:340px; margin-left:auto; margin-top:20px; background:#081b2c; padding:20px; border-radius:10px; }
+        .total-row { display:flex; justify-content:space-between; padding:8px 0; font-size:13px; gap:10px; }
+        .grand-total { border-top:1px solid #43d9cc50; margin-top:10px; padding-top:15px; color:#43d9cc; font-size:19px; font-weight:700; }
+        .actions { display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap; }
+        #billPreview { display:none; background:white; color:#111; padding:30px; max-width:800px; margin:30px auto; border-radius:8px; }
+        #billPreview h2,#billPreview h3 { color:#087e8b; margin-bottom:8px; }
+        #billPreview p { font-size:12px; margin:5px 0; }
+        #billPreview table { min-width:0; margin-top:20px; }
+        #billPreview th { background:#e7f5f4; color:#087e8b; }
+        #billPreview td { color:#111; border-bottom:1px solid #ddd; }
+        #billPreview .bill-total { text-align:right; font-size:18px; font-weight:700; margin-top:20px; }
+        .bill-footer { text-align:center; border-top:1px solid #ddd; margin-top:30px; padding-top:15px; }
+
+        @media(max-width:900px) {
+            .form-grid { grid-template-columns:repeat(2,1fr); }
+        }
+
+        @media(max-width:650px) {
+            .sidebar { position:relative; width:100%; height:auto; }
+            .main { margin-left:0; padding:18px; }
+            .form-grid { grid-template-columns:1fr; }
+            .topbar { align-items:flex-start; flex-direction:column; }
+        }
+
+        @media print {
+            body * { visibility:hidden; }
+            #billPreview,#billPreview * { visibility:visible; }
+            #billPreview { display:block !important; position:absolute; left:0; top:0; width:100%; max-width:none; margin:0; border-radius:0; }
+            @page { size:A4; margin:15mm; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">✚ MEDINEXA</div>
+    <div class="subtitle">SMART HOSPITAL MANAGEMENT</div>
+
+    <a th:href="@{/admin/dashboard}">🏠 Dashboard</a>
+    <a th:href="@{/admin/doctors}">👨‍⚕️ Doctor Management</a>
+    <a th:href="@{/admin/patients}">👥 Patient Management</a>
+    <a th:href="@{/admin/medical-records}">📋 Medical Records</a>
+    <a th:href="@{/admin/appointments}">📅 Appointments</a>
+    <a th:href="@{/admin/medicines}">💉 Medicine Database</a>
+    <a th:href="@{/admin/pharmacy}" class="active">💊 Pharmacy & Billing</a>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Pharmacy & Billing</h1>
+            <p>Search database medicines and generate patient invoices.</p>
+        </div>
+        <div class="badge">💊 MEDINEXA PHARMACY</div>
+    </div>
+
+    <form id="billingForm">
+
+        <div class="panel">
+            <h2 class="heading">👤 Patient Information</h2>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Patient Name</label>
+                    <input type="text" id="patientName" placeholder="Enter patient name" required>
+                </div>
+
+                <div class="field">
+                    <label>Patient Number</label>
+                    <input type="tel" id="patientNumber" placeholder="Enter mobile number"
+                           pattern="[0-9]{10}" maxlength="10" required>
+                </div>
+
+                <div class="field">
+                    <label>Hospital Patient ID</label>
+                    <input type="text" id="patientId" placeholder="Example: MED-PAT-001" required>
+                </div>
+
+                <div class="field">
+                    <label>Doctor Name</label>
+                    <input type="text" id="doctorName" placeholder="Enter doctor name">
+                </div>
+
+                <div class="field">
+                    <label>Bill Number</label>
+                    <input type="text" id="billNumber" readonly>
+                </div>
+
+                <div class="field">
+                    <label>Bill Date</label>
+                    <input type="date" id="billDate" required>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="panel">
+
+            <h2 class="heading">💊 Medicine Details</h2>
+
+            <p style="font-size:11px;color:#91aab9;margin-bottom:15px;">
+                Type a medicine name and select it from the database suggestions.
+            </p>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Strength / Category</th>
+                        <th>Quantity</th>
+                        <th>Unit Price (₹)</th>
+                        <th>Available Stock</th>
+                        <th>Amount (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="medicineBody"></tbody>
+                </table>
+
+            </div>
+
+            <button type="button" class="btn add-btn" onclick="addMedicine()">
+                + Add Medicine
+            </button>
+
+            <div class="total-section">
+
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <strong id="subtotal">₹0.00</strong>
+                </div>
+
+                <div class="total-row">
+                    <span>Discount (₹)</span>
+                    <input type="number" id="discount" min="0" value="0"
+                           style="width:100px;padding:6px;">
+                </div>
+
+                <div class="total-row">
+                    <span>GST (₹)</span>
+                    <strong id="gst">₹0.00</strong>
+                </div>
+
+                <div class="total-row grand-total">
+                    <span>Grand Total</span>
+                    <span id="grandTotal">₹0.00</span>
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <button type="button" class="btn generate-btn" onclick="generateBill()">
+                    Generate Bill
+                </button>
+
+                <button type="button" class="btn print-btn" onclick="printBill()">
+                    🖨 Print Bill
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- BILL PREVIEW -->
+
+    <div id="billPreview">
+
+        <div style="text-align:center;border-bottom:2px solid #087e8b;padding-bottom:15px;">
+            <h2>✚ MEDINEXA HOSPITAL</h2>
+            <h3>PHARMACY TAX INVOICE</h3>
+            <p>Medicine Billing Department</p>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:20px;margin-top:20px;flex-wrap:wrap;">
+
+            <div>
+                <h3>Patient Details</h3>
+                <p>Patient Name: <strong id="printName"></strong></p>
+                <p>Patient Number: <strong id="printNumber"></strong></p>
+                <p>Hospital Patient ID: <strong id="printPatientId"></strong></p>
+                <p>Doctor Name: <strong id="printDoctor"></strong></p>
+            </div>
+
+            <div>
+                <h3>Invoice Details</h3>
+                <p>Bill Number: <strong id="printBillNo"></strong></p>
+                <p>Bill Date: <strong id="printDate"></strong></p>
+            </div>
+
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Strength / Category</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Amount</th>
+            </tr>
+            </thead>
+
+            <tbody id="printMedicines"></tbody>
+        </table>
+
+        <div class="bill-total">
+
+            <p>Subtotal: <span id="printSubtotal"></span></p>
+            <p>Discount: <span id="printDiscount"></span></p>
+            <p>GST: <span id="printGst"></span></p>
+            <h3>Grand Total: <span id="printTotal"></span></h3>
+
+        </div>
+
+        <div class="bill-footer">
+            <p>Thank you for choosing MEDINEXA Hospital.</p>
+            <p>Get well soon!</p>
+            <p style="margin-top:15px;">Authorized Pharmacy Signature</p>
+        </div>
+
+    </div>
+
+</main>
+
+<script>
+
+    let billGenerated = false;
+
+    // Generate Bill Number
+    function generateBillNumber() {
+        return "MED-BILL-" + Date.now();
+    }
+
+
+    // ADD MEDICINE ROW
+    function addMedicine() {
+
+        if (billGenerated) return;
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td class="medicine-cell">
+                <input type="text" class="medicine"
+                       placeholder="Search medicine..."
+                       autocomplete="off" required>
+
+                <div class="suggestions" hidden></div>
+
+                <span class="stock-info">
+                    Select a database medicine
+                </span>
+            </td>
+
+            <td>
+                <input type="text" class="strength"
+                       placeholder="Category" readonly>
+            </td>
+
+            <td>
+                <input type="number" class="quantity"
+                       min="1" value="1" required>
+            </td>
+
+            <td>
+                <input type="number" class="price"
+                       min="0" step="0.01" value="0" readonly>
+            </td>
+
+            <td class="stock-cell">—</td>
+
+            <td class="amount">₹0.00</td>
+
+            <td>
+                <button type="button" class="btn remove-btn"
+                        onclick="removeMedicine(this)">
+                    Remove
+                </button>
+            </td>
+        `;
+
+        document.getElementById("medicineBody").appendChild(row);
+
+        const nameInput = row.querySelector(".medicine");
+
+        nameInput.addEventListener("input", () => {
+            searchMedicines(nameInput);
+        });
+
+        nameInput.addEventListener("change", () => {
+            if (!nameInput.value.trim()) {
+                clearMedicineSelection(row);
+            }
+        });
+
+        row.querySelector(".quantity").addEventListener("input", () => {
+            billGenerated = false;
+            validateQuantity(row);
+            calculateTotal();
+        });
+
+        row.querySelector(".price").addEventListener("input", calculateTotal);
+
+        billGenerated = false;
+    }
+
+
+    // SEARCH MEDICINES FROM DATABASE
+    async function searchMedicines(input) {
+
+        const row = input.closest("tr");
+        const suggestions = row.querySelector(".suggestions");
+        const keyword = input.value.trim();
+
+        clearMedicineSelection(row);
+
+        if (keyword.length < 2) {
+            suggestions.hidden = true;
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "/admin/pharmacy/search-medicines?keyword=" +
+                encodeURIComponent(keyword)
+            );
+
+            if (!response.ok) {
+                throw new Error("Medicine search failed");
+            }
+
+            const medicines = await response.json();
+
+            if (input.value.trim() !== keyword) return;
+
+            suggestions.innerHTML = "";
+
+            if (medicines.length === 0) {
+
+                const item = document.createElement("div");
+
+                item.className = "suggestion";
+                item.textContent = "No matching medicine found";
+
+                suggestions.appendChild(item);
+
+            } else {
+
+                medicines.forEach(medicine => {
+
+                    const item = document.createElement("div");
+
+                    item.className = "suggestion";
+
+                    item.textContent =
+                        medicine.name + " | ₹" + medicine.price +
+                        " | Stock: " + medicine.stockQuantity;
+
+                    item.addEventListener("click", () => {
+
+                        selectMedicine(row, medicine);
+
+                        suggestions.hidden = true;
+
+                    });
+
+                    suggestions.appendChild(item);
+
+                });
+
+            }
+
+            suggestions.hidden = false;
+
+        } catch (error) {
+
+            suggestions.innerHTML = "";
+
+            const item = document.createElement("div");
+
+            item.className = "suggestion";
+            item.textContent = "Unable to search medicines. Try again.";
+
+            suggestions.appendChild(item);
+
+            suggestions.hidden = false;
+
+        }
+
+    }
+
+
+    // SELECT DATABASE MEDICINE
+    function selectMedicine(row, medicine) {
+
+        row.dataset.medicineId = medicine.id;
+        row.dataset.availableStock = medicine.stockQuantity;
+
+        row.querySelector(".medicine").value = medicine.name;
+
+        row.querySelector(".strength").value =
+            medicine.category || "General";
+
+        row.querySelector(".price").value = medicine.price;
+
+        row.querySelector(".quantity").value = 1;
+
+        row.querySelector(".quantity").max = medicine.stockQuantity;
+
+        row.querySelector(".stock-cell").textContent =
+            medicine.stockQuantity;
+
+        const stockInfo = row.querySelector(".stock-info");
+
+        stockInfo.textContent = medicine.stockQuantity <= 10
+            ? "Low stock available"
+            : "Medicine selected from database";
+
+        stockInfo.className = medicine.stockQuantity <= 10
+            ? "stock-info stock-low"
+            : "stock-info";
+
+        row.querySelector(".suggestions").hidden = true;
+
+        billGenerated = false;
+
+        validateQuantity(row);
+        calculateTotal();
+
+    }
+
+
+    // CLEAR MEDICINE SELECTION
+    function clearMedicineSelection(row) {
+
+        delete row.dataset.medicineId;
+        delete row.dataset.availableStock;
+
+        row.querySelector(".strength").value = "";
+
+        row.querySelector(".price").value = 0;
+
+        row.querySelector(".stock-cell").textContent = "—";
+
+        row.querySelector(".stock-info").textContent =
+            "Select a database medicine";
+
+        row.querySelector(".stock-info").className = "stock-info";
+
+        row.querySelector(".quantity").removeAttribute("max");
+
+        billGenerated = false;
+
+        calculateTotal();
+
+    }
+
+
+    // VALIDATE STOCK
+    function validateQuantity(row) {
+
+        const quantity = Number(
+            row.querySelector(".quantity").value
+        );
+
+        const stock = Number(row.dataset.availableStock);
+
+        if (row.dataset.medicineId && quantity > stock) {
+
+            row.querySelector(".stock-info").textContent =
+                "Only " + stock + " units available!";
+
+            row.querySelector(".stock-info").className =
+                "stock-info stock-low";
+
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+
+    // REMOVE MEDICINE
+    function removeMedicine(button) {
+
+        const tbody = document.getElementById("medicineBody");
+
+        if (tbody.rows.length <= 1) {
+
+            alert("At least one medicine is required.");
+
+            return;
+
+        }
+
+        button.closest("tr").remove();
+
+        billGenerated = false;
+
+        calculateTotal();
+
+    }
+
+
+    // CALCULATE BILL TOTAL
+    function calculateTotal() {
+
+        let subtotal = 0;
+
+        document.querySelectorAll("#medicineBody tr").forEach(row => {
+
+            const quantity = Number(
+                row.querySelector(".quantity").value
+            ) || 0;
+
+            const price = Number(
+                row.querySelector(".price").value
+            ) || 0;
+
+            const amount = quantity * price;
+
+            row.querySelector(".amount").textContent =
+                "₹" + amount.toFixed(2);
+
+            subtotal += amount;
+
+        });
+
+        const discount =
+            Number(document.getElementById("discount").value) || 0;
+
+        const gst = 0;
+
+        const total = subtotal - discount + gst;
+
+        document.getElementById("subtotal").textContent =
+            "₹" + subtotal.toFixed(2);
+
+        document.getElementById("gst").textContent =
+            "₹" + gst.toFixed(2);
+
+        document.getElementById("grandTotal").textContent =
+            "₹" + total.toFixed(2);
+
+        return {
+            subtotal,
+            discount,
+            gst,
+            total
+        };
+
+    }
+
+
+    // DISCOUNT CALCULATION
+    document.getElementById("discount").addEventListener("input", () => {
+
+        billGenerated = false;
+
+        calculateTotal();
+
+    });
+
+
+    // CLOSE SEARCH SUGGESTIONS
+    document.addEventListener("click", event => {
+
+        document.querySelectorAll(".medicine-cell").forEach(cell => {
+
+            if (!cell.contains(event.target)) {
+
+                cell.querySelector(".suggestions").hidden = true;
+
+            }
+
+        });
+
+    });
+
+
+    // GENERATE BILL AND UPDATE DATABASE STOCK
+    async function generateBill() {
+
+        if (billGenerated) {
+
+            alert("This bill has already been generated. Reload the page to create a new bill.");
+
+            return;
+
+        }
+
+        const form = document.getElementById("billingForm");
+
+        if (!form.reportValidity()) return;
+
+        const rows = Array.from(
+            document.querySelectorAll("#medicineBody tr")
+        );
+
+        const billItems = [];
+
+        // Validate medicines and quantities
+        for (const row of rows) {
+
+            if (!row.dataset.medicineId) {
+
+                alert("Please search and select every medicine from the database.");
+
+                return;
+
+            }
+
+            const quantity = Number(
+                row.querySelector(".quantity").value
+            );
+
+            const stock = Number(row.dataset.availableStock);
+
+            if (
+                !Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > stock
+            ) {
+
+                alert("Requested quantity exceeds available stock or is invalid.");
+
+                return;
+
+            }
+
+            billItems.push({
+
+                medicineId: Number(row.dataset.medicineId),
+
+                quantity: quantity
+
+            });
+
+        }
+
+
+        const totals = calculateTotal();
+
+        if (
+            totals.discount > totals.subtotal ||
+            totals.total < 0
+        ) {
+
+            alert("Please check the discount amount.");
+
+            return;
+
+        }
+
+
+        const generateButton =
+            document.querySelector(".generate-btn");
+
+        generateButton.disabled = true;
+
+        generateButton.textContent = "Processing...";
+
+
+        try {
+
+            // CSRF SECURITY TOKEN
+            const csrfToken =
+                document.querySelector('meta[name="_csrf"]')?.content;
+
+            const csrfHeader =
+                document.querySelector('meta[name="_csrf_header"]')?.content;
+
+            const headers = {
+
+                "Content-Type": "application/json"
+
+            };
+
+            if (csrfToken && csrfHeader) {
+
+                headers[csrfHeader] = csrfToken;
+
+            }
+
+
+            // SEND BILL REQUEST TO SPRING BOOT BACKEND
+            const response = await fetch(
+                "/admin/pharmacy/generate-bill",
+                {
+                    method: "POST",
+
+                    headers: headers,
+
+                    body: JSON.stringify({
+                        medicines: billItems
+                    })
+                }
+            );
+
+
+            const result = await response.json();
+
+            if (!response.ok) {
+
+                throw new Error(
+                    result.message || "Unable to generate bill."
+                );
+
+            }
+
+
+            // UPDATE DISPLAYED STOCK AFTER BACKEND SUCCESS
+            const totalQuantityByMedicine = new Map();
+
+            billItems.forEach(item => {
+
+                totalQuantityByMedicine.set(
+                    item.medicineId,
+                    (totalQuantityByMedicine.get(item.medicineId) || 0)
+                    + item.quantity
+                );
+
+            });
+
+
+            rows.forEach(row => {
+
+                const medicineId =
+                    Number(row.dataset.medicineId);
+
+                const oldStock =
+                    Number(row.dataset.availableStock);
+
+                const totalQuantity =
+                    totalQuantityByMedicine.get(medicineId) || 0;
+
+                const remainingStock =
+                    oldStock - totalQuantity;
+
+                row.dataset.availableStock = remainingStock;
+
+                row.querySelector(".stock-cell").textContent =
+                    remainingStock;
+
+                row.querySelector(".stock-info").textContent =
+                    "Billing completed. Remaining stock: " + remainingStock;
+
+                row.querySelector(".quantity").max =
+                    remainingStock;
+
+            });
+
+
+            // GENERATE INVOICE DETAILS
+            const billNumber = generateBillNumber();
+
+            const billDate =
+                document.getElementById("billDate").value;
+
+            document.getElementById("billNumber").value =
+                billNumber;
+
+            document.getElementById("printName").textContent =
+                document.getElementById("patientName").value.trim();
+
+            document.getElementById("printNumber").textContent =
+                document.getElementById("patientNumber").value.trim();
+
+            document.getElementById("printPatientId").textContent =
+                document.getElementById("patientId").value.trim();
+
+            document.getElementById("printDoctor").textContent =
+                document.getElementById("doctorName").value.trim()
+                || "Not specified";
+
+            document.getElementById("printBillNo").textContent =
+                billNumber;
+
+            document.getElementById("printDate").textContent =
+                billDate;
+
+
+            // ADD MEDICINES TO INVOICE
+            const printBody =
+                document.getElementById("printMedicines");
+
+            printBody.innerHTML = "";
+
+
+            rows.forEach(row => {
+
+                const name =
+                    row.querySelector(".medicine").value.trim();
+
+                const strength =
+                    row.querySelector(".strength").value;
+
+                const quantity =
+                    Number(row.querySelector(".quantity").value);
+
+                const price =
+                    Number(row.querySelector(".price").value);
+
+                const amount = quantity * price;
+
+                const printRow =
+                    document.createElement("tr");
+
+
+                [
+                    name,
+                    strength || "-",
+                    quantity,
+                    "₹" + price.toFixed(2),
+                    "₹" + amount.toFixed(2)
+                ].forEach(value => {
+
+                    const cell =
+                        document.createElement("td");
+
+                    cell.textContent = value;
+
+                    printRow.appendChild(cell);
+
+                });
+
+                printBody.appendChild(printRow);
+
+            });
+
+
+            // ADD BILL TOTALS
+            document.getElementById("printSubtotal").textContent =
+                "₹" + totals.subtotal.toFixed(2);
+
+            document.getElementById("printDiscount").textContent =
+                "₹" + totals.discount.toFixed(2);
+
+            document.getElementById("printGst").textContent =
+                "₹" + totals.gst.toFixed(2);
+
+            document.getElementById("printTotal").textContent =
+                "₹" + totals.total.toFixed(2);
+
+
+            // SHOW BILL PREVIEW
+            document.getElementById("billPreview").style.display =
+                "block";
+
+            billGenerated = true;
+
+
+            // FREEZE COMPLETED BILL
+            document.querySelectorAll("#billingForm input").forEach(input => {
+
+                input.disabled = true;
+
+            });
+
+            document.querySelector(".add-btn").disabled = true;
+
+            document.querySelectorAll(".remove-btn").forEach(button => {
+
+                button.disabled = true;
+
+            });
+
+            generateButton.disabled = true;
+
+
+            alert(
+                result.message ||
+                "Bill generated and stock updated successfully!"
+            );
+
+        } catch (error) {
+
+            alert(
+                error.message ||
+                "Billing failed. Please try again."
+            );
+
+            generateButton.disabled = false;
+
+            generateButton.textContent = "Generate Bill";
+
+        }
+
+    }
+
+
+    // PRINT BILL
+    function printBill() {
+
+        if (!billGenerated) {
+
+            alert("First generate the bill!");
+
+            return;
+
+        }
+
+        window.print();
+
+    }
+
+
+    // INITIAL PAGE SETUP
+    document.getElementById("billDate").value =
+        new Date().toISOString().split("T")[0];
+
+    document.getElementById("billNumber").value =
+        generateBillNumber();
+
+    addMedicine();
+
+    calculateTotal();
+
+</script>
+
+</body>
+</html>

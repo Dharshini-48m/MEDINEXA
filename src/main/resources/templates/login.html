@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Login</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background:
+                    radial-gradient(circle at top right, #087e8b55, transparent 35%),
+                    linear-gradient(135deg, #081b2c, #103b50);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .login-page {
+            min-height: calc(100vh - 75px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+        }
+
+        .login-box {
+            background: #0d263b;
+            width: 420px;
+            max-width: 100%;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid #43d9cc35;
+            box-shadow: 0 15px 45px #00000040;
+        }
+
+        .logo {
+            text-align: center;
+            color: #43d9cc;
+            font-size: 29px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .role-badge {
+            display: table;
+            margin: 18px auto 12px;
+            padding: 7px 18px;
+            border-radius: 30px;
+            background: #43d9cc18;
+            border: 1px solid #43d9cc45;
+            color: #43d9cc;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 12px 0 10px;
+            color: white;
+            font-size: 25px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a9c1ce;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #102f45;
+            color: white;
+            border: 1px solid #31536a;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: #91aab9;
+        }
+
+        input:focus {
+            border-color: #43d9cc;
+            box-shadow: 0 0 0 3px #43d9cc20;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #18a99e, #43d9cc);
+            color: #081b2c;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 18px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px #43d9cc35;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #a9c1ce;
+            font-size: 13px;
+        }
+
+        .message {
+            text-align: center;
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .error {
+            color: #ff8d8d;
+            background: #542b35;
+            border: 1px solid #a34c5b;
+        }
+
+        .success {
+            color: #7ce5b0;
+            background: #163f38;
+            border: 1px solid #287d65;
+        }
+
+        .login-box a {
+            color: #43d9cc;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-box a:hover {
+            color: white;
+        }
+
+        .other-login {
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid #31536a;
+            color: #91aab9;
+            font-size: 12px;
+            line-height: 2.2;
+        }
+
+        @media(max-width: 450px) {
+            .login-box {
+                padding: 30px 22px;
+            }
+
+            .logo {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- COMMON NAVBAR -->
+<div th:replace="~{fragments/navbar :: publicNavbar}"></div>
+
+<div class="login-page">
+
+    <div class="login-box">
+
+        <div class="logo">✚ MEDINEXA</div>
+
+        <div class="role-badge"
+             th:if="${loginRole == 'doctor'}">
+            🩺 DOCTOR PORTAL
+        </div>
+
+        <div class="role-badge"
+             th:if="${loginRole == 'admin'}">
+            🛡️ ADMIN PORTAL
+        </div>
+
+        <div class="role-badge"
+             th:if="${loginRole == 'patient' or loginRole == null}">
+            👤 PATIENT PORTAL
+        </div>
+
+        <h2>Welcome Back</h2>
+
+        <p class="subtitle">Login to your account</p>
+
+        <div class="message error" th:if="${param.error}">
+            Invalid email or password!
+        </div>
+
+        <div class="message success" th:if="${param.registered}">
+            Registration successful! Please login.
+        </div>
+
+        <div class="message success" th:if="${param.logout}">
+            You have logged out successfully.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <input type="email"
+                   name="username"
+                   placeholder="Enter Email Address"
+                   required>
+
+            <input type="password"
+                   name="password"
+                   placeholder="Enter Password"
+                   required>
+
+            <button type="submit">Login</button>
+
+        </form>
+
+        <div class="register-link"
+             th:if="${loginRole != 'doctor' and loginRole != 'admin'}">
+            Don't have an account?
+            <a th:href="@{/register}">Register</a>
+        </div>
+
+        <div class="other-login">
+            <span>Other Login Portals</span><br>
+
+            <a th:href="@{/login(role='doctor')}">Doctor Login</a>
+            &nbsp; | &nbsp;
+
+            <a th:href="@{/login(role='patient')}">Patient Login</a>
+            &nbsp; | &nbsp;
+
+            <a th:href="@{/login(role='admin')}">Admin Login</a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

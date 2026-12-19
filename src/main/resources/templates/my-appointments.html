@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | My Appointments</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263449;
+        }
+
+        header {
+            background: #102a43;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #48d1cc;
+            letter-spacing: 2px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #25a9a1;
+            padding: 10px 20px;
+            border-radius: 7px;
+        }
+
+        .container {
+            padding: 45px 7%;
+        }
+
+        h1 {
+            color: #102a43;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .appointment-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #25a9a1;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .appointment-card h3 {
+            color: #102a43;
+            margin-bottom: 12px;
+        }
+
+        .appointment-card p {
+            margin: 7px 0;
+            color: #718096;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .empty {
+            background: white;
+            padding: 35px;
+            text-align: center;
+            border-radius: 12px;
+            color: #718096;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 25px;
+            text-decoration: none;
+            background: #25a9a1;
+            color: white;
+            padding: 11px 22px;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MEDINEXA</h2>
+    <a th:href="@{/patient/dashboard}">Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>My Appointments</h1>
+    <p class="subtitle">View your booked doctor appointments.</p>
+
+    <div class="success" th:if="${param.success}">
+        Appointment booked successfully!
+    </div>
+
+    <div th:if="${#lists.isEmpty(appointments)}" class="empty">
+        <h3>No Appointments Found</h3>
+        <p>You haven't booked any appointments yet.</p>
+    </div>
+
+    <div th:each="appointment : ${appointments}"
+         class="appointment-card">
+
+        <h3 th:text="${appointment.doctor.fullName}">
+            Doctor Name
+        </h3>
+
+        <p>
+            <strong>Specialization:</strong>
+            <span th:text="${appointment.doctor.specialization}"></span>
+        </p>
+
+        <p>
+            <strong>Date:</strong>
+            <span th:text="${appointment.appointmentDate}"></span>
+        </p>
+
+        <p>
+            <strong>Time:</strong>
+            <span th:text="${appointment.appointmentTime}"></span>
+        </p>
+
+        <p>
+            <strong>Reason:</strong>
+            <span th:text="${appointment.reason}"></span>
+        </p>
+
+        <span class="status" th:text="${appointment.status}">
+            PENDING
+        </span>
+
+    </div>
+
+    <a th:href="@{/patient/dashboard}" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

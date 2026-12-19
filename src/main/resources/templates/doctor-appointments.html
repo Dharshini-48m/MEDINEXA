@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | My Appointments</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7fb;
+            color: #172b4d;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            background: #10243e;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 700;
+            color: #39d6c5;
+            margin-bottom: 45px;
+        }
+
+        .menu a {
+            display: block;
+            color: #d5dfeb;
+            text-decoration: none;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .menu a.active,
+        .menu a:hover {
+            background: #1b3b5d;
+            color: #39d6c5;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            font-size: 25px;
+        }
+
+        .subtitle {
+            color: #78879a;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .doctor-name {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            box-shadow: 0 3px 12px #10243e0d;
+        }
+
+        .content {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #10243e0a;
+            overflow-x: auto;
+        }
+
+        .content h2 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th {
+            background: #10243e;
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 12px;
+        }
+
+        tr:hover {
+            background: #f7fbff;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff3d8;
+            color: #a56a00;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-accepted {
+            background: #d9f8ec;
+            color: #087a50;
+        }
+
+        .status-rejected {
+            background: #ffe1e1;
+            color: #bd3030;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .actions form {
+            display: inline;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .accept {
+            background: #d9f8ec;
+            color: #087a50;
+        }
+
+        .reject {
+            background: #ffe1e1;
+            color: #bd3030;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .processed {
+            color: #8290a3;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #8290a3;
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            background: #d9f8ec;
+            color: #087a50;
+        }
+
+        .warning-message {
+            background: #fff3d8;
+            color: #a56a00;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 22px;
+            background: #10243e;
+            color: white;
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .back:hover {
+            background: #1b3b5d;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">MEDINEXA</div>
+
+    <nav class="menu">
+        <a th:href="@{/doctor/dashboard}">Dashboard</a>
+        <a th:href="@{/doctor/appointments}" class="active">My Appointments</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>My Appointments</h1>
+            <p class="subtitle">Manage appointments assigned to you.</p>
+        </div>
+
+        <div class="doctor-name">
+            Welcome, <strong th:text="${doctor.fullName}">Doctor</strong>
+        </div>
+    </div>
+
+    <section class="content">
+
+        <h2>Appointment Details</h2>
+
+        <div class="message" th:if="${param.updated}">
+            Appointment status updated successfully!
+        </div>
+
+        <div class="message warning-message" th:if="${param.alreadyUpdated}">
+            This appointment has already been processed.
+        </div>
+
+        <div class="empty" th:if="${#lists.isEmpty(appointments)}">
+            No appointments assigned to you yet.
+        </div>
+
+        <table th:unless="${#lists.isEmpty(appointments)}">
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Patient Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="appointment : ${appointments}">
+
+                <td th:text="${appointment.id}">1</td>
+
+                <td th:text="${appointment.patient.fullName}">Patient</td>
+
+                <td th:text="${appointment.patient.email}">Email</td>
+
+                <td th:text="${appointment.patient.mobile}">Mobile</td>
+
+                <td th:text="${appointment.appointmentDate}">Date</td>
+
+                <td th:text="${appointment.appointmentTime}">Time</td>
+
+                <td th:text="${appointment.reason}">Reason</td>
+
+                <td>
+                    <span class="status"
+                          th:classappend="${appointment.status == 'ACCEPTED'} ? ' status-accepted' : (${appointment.status == 'REJECTED'} ? ' status-rejected' : '')"
+                          th:text="${appointment.status}">
+                        PENDING
+                    </span>
+                </td>
+
+                <td>
+
+                    <div class="actions"
+                         th:if="${appointment.status == 'PENDING'}">
+
+                        <!-- ACCEPT FORM -->
+                        <form th:action="@{/doctor/appointments/update/{id}(id=${appointment.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="ACCEPTED">
+
+                            <button type="submit" class="btn accept">
+                                Accept
+                            </button>
+
+                        </form>
+
+                        <!-- REJECT FORM -->
+                        <form th:action="@{/doctor/appointments/update/{id}(id=${appointment.id})}"
+                              method="post">
+
+                            <input type="hidden"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}">
+
+                            <input type="hidden"
+                                   name="status"
+                                   value="REJECTED">
+
+                            <button type="submit" class="btn reject">
+                                Reject
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    <span class="processed"
+                          th:if="${appointment.status != 'PENDING'}">
+                        Processed
+                    </span>
+
+                </td>
+
+            </tr>
+
+            </tbody>
+        </table>
+
+        <a th:href="@{/doctor/dashboard}" class="back">
+            Back to Dashboard
+        </a>
+
+    </section>
+
+</main>
+
+</body>
+</html>

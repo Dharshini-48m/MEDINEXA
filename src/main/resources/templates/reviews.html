@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDINEXA | Patient Reviews</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #081b2c;
+            color: white;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 45px;
+            background: linear-gradient(120deg, #081b2c, #103b50);
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: #43d9cc;
+        }
+
+        .hero p {
+            color: #b7cbd7;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .reviews-section {
+            padding: 45px 8% 70px;
+            min-height: 400px;
+        }
+
+        .reviews-section h2 {
+            text-align: center;
+            font-size: 27px;
+            margin-bottom: 35px;
+        }
+
+        .reviews-section h2 span {
+            color: #43d9cc;
+        }
+
+        .review-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 22px;
+        }
+
+        .review-card {
+            background: linear-gradient(145deg, #15374d, #102b40);
+            border: 1px solid #43d9cc35;
+            border-radius: 13px;
+            padding: 25px;
+            transition: 0.3s;
+        }
+
+        .review-card:hover {
+            transform: translateY(-5px);
+            border-color: #43d9cc;
+            box-shadow: 0 10px 25px #43d9cc15;
+        }
+
+        .stars {
+            color: #ffc857;
+            font-size: 21px;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+        }
+
+        .review-card h3 {
+            color: #43d9cc;
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+
+        .review-card p {
+            color: #c1d1dc;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .review-date {
+            display: block;
+            margin-top: 18px;
+            color: #8faab9;
+            font-size: 11px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            background: #102b40;
+            border: 1px solid #43d9cc30;
+            border-radius: 12px;
+        }
+
+        .empty-state h3 {
+            color: #43d9cc;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            color: #b7cbd7;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 22px;
+            background: #0d263b;
+            color: #8faab9;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .hero h1 {
+                font-size: 29px;
+            }
+
+            .reviews-section {
+                padding: 35px 5%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- COMMON NAVBAR -->
+<div th:replace="~{fragments/navbar :: publicNavbar}"></div>
+
+<section class="hero">
+    <h1>Patient <span>Reviews</span></h1>
+    <p>
+        Your trust and feedback inspire us to provide better healthcare.
+        Read what our patients say about MEDINEXA.
+    </p>
+</section>
+
+<section class="reviews-section">
+
+    <h2>What Our Patients <span>Say</span></h2>
+
+    <div class="review-grid" th:if="${not #lists.isEmpty(reviews)}">
+
+        <div class="review-card" th:each="review : ${reviews}">
+
+            <div class="stars">
+                <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span>
+            </div>
+
+            <h3 th:text="${review.patient.fullName}">Patient Name</h3>
+
+            <p th:text="${review.comment}">Patient feedback</p>
+
+            <span class="review-date"
+                  th:text="${#temporals.format(review.createdAt, 'dd MMM yyyy')}">
+                Review Date
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(reviews)}">
+        <h3>⭐ No Reviews Yet</h3>
+        <p>Patient reviews will appear here once they are approved by our admin team.</p>
+    </div>
+
+</section>
+
+<footer class="footer">
+    © 2026 MEDINEXA. All Rights Reserved.
+</footer>
+
+</body>
+</html>

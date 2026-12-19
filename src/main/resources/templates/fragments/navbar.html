@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="publicNavbar" class="public-navbar">
+
+    <div class="navbar-container">
+
+        <a th:href="@{/}" class="brand">
+            <span class="brand-icon">✚</span>
+            MEDINEXA
+        </a>
+
+        <div class="nav-links">
+            <a th:href="@{/about}">About Us</a>
+            <a th:href="@{/contact}">Contact Us</a>
+            <a th:href="@{/reviews}">Reviews</a>
+            <a th:href="@{/login}" class="login-btn">Login</a>
+            <a th:href="@{/register}" class="register-btn">Register</a>
+        </div>
+
+    </div>
+
+    <style>
+        .public-navbar {
+            width: 100%;
+            background: #0d293d;
+            padding: 18px 0;
+            font-family: 'Poppins', sans-serif;
+            box-sizing: border-box;
+        }
+
+        .navbar-container {
+            max-width: 1180px;
+            margin: auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            color: #36c9c1;
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .brand-icon {
+            font-size: 27px;
+            margin-right: 5px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 12px 19px;
+            border: 1px solid #36c9c1;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: #36c9c1;
+            color: #0d293d;
+        }
+
+        .nav-links .login-btn {
+            color: #36c9c1;
+        }
+
+        .nav-links .register-btn {
+            background: #16aa9e;
+            border-color: #16aa9e;
+            color: white;
+        }
+
+        @media(max-width: 750px) {
+            .navbar-container {
+                flex-direction: column;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+        }
+    </style>
+
+</nav>
+
+</body>
+</html>
